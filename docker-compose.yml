@@ -1,0 +1,46 @@
+services:
+  # -----------------------------
+  # Guaraní 3.22.3 - PHP 7.4 
+  # -----------------------------
+  web74:
+    build:
+      context: .
+      dockerfile: Dockerfile.php74
+    image: guarani_gestion_php74
+    container_name: gestion_incaa_php74
+    depends_on:
+      - db
+    ports:
+      - "1041:80"
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: guarani3
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    restart: unless-stopped
+    volumes:
+      - ./gestion_3223:/app
+      # Si se rompe la aplicación, descomentar esto: (no sirve para la primera vez que instala todo)
+      # - ./toba.conf:/etc/apache2/sites-enabled/toba.conf
+      # - ./toba.conf:/etc/apache2/sites-available/gestion.conf
+
+  # -----------------------------
+  # Base de datos 
+  # -----------------------------
+  db:
+    image: postgres:14.5
+    container_name: gestion_incaa_db322
+    environment:
+      POSTGRES_DB: guarani3
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5441:5432"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

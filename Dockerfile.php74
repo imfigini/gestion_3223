@@ -1,0 +1,78 @@
+# FROM siudocker/php:7.4-web-rootless-v1.0.3
+FROM php:7.4-apache
+
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    curl \
+    ca-certificates \
+    openjdk-11-jre-headless \
+    graphviz \
+    postgresql-client \
+    libpq-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype6-dev \
+    libonig-dev \
+    libxml2-dev \
+    libsodium-dev \
+    libmemcached-dev \
+    zlib1g-dev \
+    build-essential \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN a2enmod rewrite setenvif
+
+# 👇 ESTA PARTE es la clave
+RUN docker-php-ext-configure gd --enable-gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) gd
+
+RUN docker-php-ext-install \
+    pdo \
+    pdo_pgsql \
+    pgsql \
+    zip \
+    mbstring \
+    xml \
+    pcntl \
+    sockets
+
+
+# Install APCu via PECL
+RUN pecl install apcu \
+    && docker-php-ext-enable apcu
+
+# ---------------------------------
+# Install Composer 2
+# ---------------------------------
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# ---------------------------------
+# Install Node + Yarn 1.x
+# ---------------------------------
+RUN curl -fsSL https://deb.nodesource.com/setup_16.x | bash - \
+    && apt-get update && apt-get install -y nodejs \
+    && npm install -g yarn@1.22.19
+
+# ---------------------------------
+# Install YUI Compressor
+# ---------------------------------
+RUN mkdir -p /opt/yui \
+    && curl -L -o /opt/yui/yuicompressor.jar \
+       https://repo1.maven.org/maven2/com/yahoo/platform/yui/yuicompressor/2.4.8/yuicompressor-2.4.8.jar
+
+RUN echo '#!/bin/bash\njava -jar /opt/yui/yuicompressor.jar "$@"' > /usr/local/bin/yui-compressor \
+    && chmod +x /usr/local/bin/yui-compressor
+
+# ---------------------------------
+# Working directory
+# ---------------------------------
+WORKDIR /app
+
+RUN chown -R www-data:www-data /var/www/html
+
+EXPOSE 80
+
+CMD ["apache2-foreground"]
