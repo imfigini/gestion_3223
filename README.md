@@ -13,6 +13,11 @@ sudo cp -ra ../docker-enerc-319/gestion_31901 .
 mv gestion_31901 gestion_3223
 ```
 
+```bash
+# Fuera del contenedor, en la raiz del proyecto "docker-enerc-322"
+svn co https://colab.siu.edu.ar/svn/guarani3/nodos/enerc/3w/trunk/3.22.3/ autogestion_3223
+```
+
 ### 2. Generar la imagen de docker
 
 ```bash
@@ -36,7 +41,7 @@ Entrar al contenedor
 docker exec -ti gestion_incaa_php74 bash
 ```
 
-1. Calcular los diferenciales de metadatos, en formato XML que facilitará su incorporación en la próxima versión, ejecutando, desde la carpeta bin (/app/bin):
+1. Calcular los diferenciales de metadatos, en formato XML que facilitará su incorporación en la próxima versión, ejecutando, desde la carpeta bin (/gestion/bin):
 
     ```bash
     cd bin
@@ -50,7 +55,7 @@ docker exec -ti gestion_incaa_php74 bash
     ./guarani esquema_pers exportar     # Demora un poco
     ```
 
-    El resultado de dicha acción quedará en la carpeta /app/personalizacion/metadatos.
+    El resultado de dicha acción quedará en la carpeta /gestion/personalizacion/metadatos.
     Importante: Controlar los mensajes que surgen de aplicar el comando anterior.
 
 2. Desactivar el esquema de personalizaciones para evitar conflictos de SVN al cambiar de versión. Dentro de la carpeta 'bin' ejecutar:
@@ -96,10 +101,10 @@ docker exec -ti gestion_incaa_php74 bash
 3. Instalar vía Composer las dependencias del proyecto. Posicionados en la raíz <path proyecto Guaraní>, ejecutar:
 
     ```bash
-    # Dentro del contenedor "gestion_incaa_php74". Desde la raiz del proyecto (/app)
-    cd /app
+    # Dentro del contenedor "gestion_incaa_php74". Desde la raiz del proyecto (/gestion)
+    cd /gestion
     composer install
-    # Si pregunta por cambios encontrados, contestar y para descartar los cambios que se hayan realizado.
+    # Si pregunta por cambios encontrados, contestar "y" para descartar los cambios que se hayan realizado.
     ```
 
     Verificar que el comando anterior finalice sin errores para continuar.
@@ -112,7 +117,7 @@ docker exec -ti gestion_incaa_php74 bash
     # Dentro del contenedor (gestion_incaa_php74)
     cd bin
     export TOBA_INSTANCIA=desarrollo
-    export TOBA_INSTALACION_DIR=/app/instalacion
+    export TOBA_INSTALACION_DIR=/gestion/instalacion
     ./toba instalacion instalar
     ```
 
@@ -143,7 +148,7 @@ docker exec -ti gestion_incaa_php74 bash
 
     ```bash
     # Dentro del contenedor (gestion_incaa_php74)
-    ln -s /app/instalacion/toba.conf /etc/apache2/sites-available/gestion.conf
+    ln -s /gestion/instalacion/toba.conf /etc/apache2/sites-available/gestion.conf
     a2ensite gestion.conf
     service apache2 reload
     ```
@@ -154,14 +159,14 @@ docker exec -ti gestion_incaa_php74 bash
 
     ```bash
     [xslfo]
-    fop=/app/php/3ros/fop/fop
+    fop=/gestion/php/3ros/fop/fop
     ```
 
 5. Cargar el proyecto
 
     ```bash
     # Adentro del contenedor. (gestion_incaa_php74)
-    bin/guarani cargar -d /app
+    bin/guarani cargar -d /gestion
         # Desea agregar el alias de apache al archivo toba.conf?: Si
     service apache2 reload
     ```
@@ -189,7 +194,7 @@ docker exec -ti gestion_incaa_php74 bash
     ```bash
     cd bin
     ./toba instancia regenerar -i desarrollo
-    # Nota: ante la pregunta "Desea conservar datos locales como usuarios y logs? (Si o No)" responder n.
+    # Nota: ante la pregunta "Desea conservar datos locales como usuarios y logs? (Si o No)" responder "n".
     ```
 
 2. Migrar la base de datos de negocio. Dentro de la carpeta 'bin'ejecutar:
@@ -203,7 +208,7 @@ docker exec -ti gestion_incaa_php74 bash
 3. En caso de no tener una configuración anterior de la manera de ver el menú de la aplicación, se puede establecer de la siguiente manera: Para ello, dentro de la carpeta <path proyecto Guaraní> ejecutar:
 
     ```bash
-    cd /app
+    cd /gestion
     cp menu.ini.tmpl menu.ini
     # Completar el archivo menu.ini (Asignarle un número de configuración para que se vea bien el menu, sino se rompe)
     ```
@@ -257,7 +262,7 @@ Luego de seguir los pasos anteriores, se tiene una instalación de la versión 3
 
 ### 9. URL
 
-<http://localhost:1041/guarani/3.22/>
+<http://localhost:1050/guarani/3.22/>
 
 ### 8. Si hay errores de permisos en la aplicación
 
@@ -275,11 +280,84 @@ chmod 775 -R www temp instalacion vendor/siu-toba/framework/www vendor/siu-toba/
 Desde afuera (dbeaver por ejemplo):
 
 - host: localhost
-- port: 5441
+- port: 5450
 - database: guarani3
 
 ```sql
 UPDATE negocio.mdp_personas
     SET clave = '$2a$10$bPEtb1gPLMduHUgJsvq.V.D9c0uognsVFc2e39Ry3Gpbfgu9Znpf6'
 WHERE true;
+```
+
+### 10. Para que ande el motor de reportes Jasper Reports
+
+Habría que programar una tarea que levante la utilidad PHP-Java Bridge
+
+```bash
+java -jar /gestion/vendor/siu-toba/jasper/JavaBridge/WEB-INF/lib/JavaBridge.jar SERVLET_LOCAL:8081
+```
+
+## Autogestión
+
+<https://documentacion.siu.edu.ar/wiki/SIU-Guarani/version3.22.0/actualizacion_con_personalizaciones/3w>
+
+### 1. Instalar la nueva versión en ambiente de desarrollo
+
+
+
+### 2. Dar permisos a las siguientes carpetas de manera recursiva para que el usuario con el que se ejecuta Apache pueda escribir.
+
+```bash
+# Desde la compu, afuera del contenedor!!
+cd autogestion_3223
+sudo chown -R $(whoami):www-data instalacion/log/ instalacion/cache/ instalacion/temp/ instalacion/operaciones_inactivas/ src/siu/www/js/escalas/ src/siu/www/temp/
+chmod 775 -R instalacion/log/ instalacion/cache/ instalacion/temp/ instalacion/operaciones_inactivas/ src/siu/www/js/escalas/ src/siu/www/temp/
+```
+
+### 3. Editar los archivos de configuración
+
+Armar los archivos de configuración a partir de los templates. Dentro de la carpeta 'instalación' (<path proyecto 3w>/instalacion):
+
+```bash
+# Desde la compu, afuera del contenedor!!
+cd autogestion_3223/instalacion
+cp alias_template.conf alias.conf
+cp config_template.php config.php
+cp login_template.php login.php
+# Editar los archivos alias.conf y config.php
+
+###################
+# Para mi entorno local que ya los tengo preparados: 
+# Desde la raiz del proyecto "docker-enerc-322"
+cp config/alias.conf autogestion_3223/instalacion
+cp config/config.php autogestion_3223/instalacion
+cp config/login.php autogestion_3223/instalacion
+```
+
+### 4. Instalar las dependencias del proyecto
+
+```bash
+# Dentro del contenedor
+docker exec -ti autogestion_incaa_php74 bash
+cd /g3w3
+composer install
+```
+
+### 5. Configurar el servidor web
+
+```bash
+ln -s /g3w3/instalacion/alias.conf /etc/apache2/sites-enabled/enerc.conf
+service apache2 reload
+```
+
+### 6. URL Autogestión
+
+<http://localhost:1051/enerc/3.22/>
+
+### 7. Traer las personalizaciones
+
+```bash
+# Fuera del contenedor. Desde la raiz del proyecto "docker-enerc-322"
+sudo cp -ra ../docker-enerc-319/autogestion_31901/src/pers ./autogestion_3223/src/pers
+sudo cp -ra ../docker-enerc-319/autogestion_31901/src/pers_gestion ./autogestion_3223/src/pers_gestion
 ```

@@ -8,10 +8,10 @@
 
 ## URLs
 
-- Gestión: <http://localhost:1030/guarani/3.19/>
-- Autogestión: <http://127.0.0.1:1090/incaa>      ???????????
-- Toba editor: <http://localhost:1030/toba_editor/3.3>
-- Toba usuarios: <http://localhost:1030/toba_usuarios/3.3>
+- Gestión: <http://localhost:1050/guarani/3.22/>
+- Autogestión: <http://localhost:1051/enerc/3.22/>  
+- Toba editor: <http://localhost:1050/toba_editor/3.3>
+- Toba usuarios: <http://localhost:1050/toba_usuarios/3.3>
 
 ## Borrar claves (pass: 123456)
 

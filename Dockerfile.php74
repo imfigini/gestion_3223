@@ -69,7 +69,7 @@ RUN echo '#!/bin/bash\njava -jar /opt/yui/yuicompressor.jar "$@"' > /usr/local/b
 # ---------------------------------
 # Working directory
 # ---------------------------------
-WORKDIR /app
+WORKDIR /gestion
 
 RUN chown -R www-data:www-data /var/www/html
 

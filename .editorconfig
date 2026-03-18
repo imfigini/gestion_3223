@@ -1,0 +1,26 @@
+# [EditorConfig](http://editorconfig.org)
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.sh]
+indent_size = 2
+
+[*.{yml,yaml}]
+indent_size = 2
+
+# Toba 2 usa codificación ISO-8859-1 e indentación con tabs
+[*.{php,sql,conf}]
+charset = latin1
+indent_style = tab
+indent_size = tab
+tab_width = 4
